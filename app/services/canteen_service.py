@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from ..db import get_db
 from .meal_plan_service import get_plan
+from werkzeug.security import generate_password_hash
 
 
 class AlreadyCollectedError(Exception):
@@ -12,6 +13,28 @@ class AlreadyCollectedError(Exception):
     def __init__(self, collected_at):
         super().__init__("already_collected")
         self.collected_at = collected_at
+
+
+def create_staff(username: str, full_name: str, password: str, role: str = "staff") -> int:
+    """Create a local staff login. The caller prompts for the password privately."""
+    username = username.strip()
+    full_name = full_name.strip()
+    if not username or not full_name or not password:
+        raise ValueError("Username, full name and password are required.")
+    if role not in ("staff", "manager"):
+        raise ValueError("Role must be staff or manager.")
+
+    db = get_db()
+    try:
+        cursor = db.execute(
+            "INSERT INTO staff_users (username, full_name, password_hash, role) VALUES (?, ?, ?, ?)",
+            (username, full_name, generate_password_hash(password), role),
+        )
+        db.commit()
+    except sqlite3.IntegrityError as exc:
+        db.rollback()
+        raise ValueError(f"A staff account named '{username}' already exists.") from exc
+    return cursor.lastrowid
 
 
 def record_collection(student, meal_date: str, meal_type: str, scanned_by: int) -> dict:

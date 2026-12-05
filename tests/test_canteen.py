@@ -390,3 +390,77 @@ def test_preparation_endpoints_require_staff(client, login_as):
     })
     assert response.status_code == 403
     assert error_code(response) == "forbidden"
+
+
+def test_canteen_pages_redirect_to_login_and_render_for_staff(client, login_as):
+    dashboard = client.get("/canteen")
+    assert dashboard.status_code == 302
+    assert dashboard.headers["Location"].endswith("/canteen/login")
+
+    login_as("staff")
+    login_redirect = client.get("/canteen/login")
+    assert login_redirect.status_code == 302
+    assert login_redirect.headers["Location"].endswith("/canteen/dashboard")
+    for path in ("/canteen", "/canteen/scan", "/canteen/preparations"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert b"NEURALNEXUS" in response.data
+
+
+def test_create_staff_cli_creates_login_account(runner, client):
+    result = runner.invoke(
+        args=["create-staff", "demo-kitchen", "--name", "Demo Kitchen"],
+        input="correct-horse-1\ncorrect-horse-1\n",
+    )
+    assert result.exit_code == 0, result.output
+    assert "Created staff account 'demo-kitchen'" in result.output
+
+    login = client.post("/api/auth/login", json={
+        "role": "staff", "identifier": "demo-kitchen", "password": "correct-horse-1",
+    })
+    assert login.status_code == 200
+    assert login.get_json()["name"] == "Demo Kitchen"
+
+
+def test_full_canteen_workflow_scan_preparation_and_summary(
+        client, app, make_student, login_as, monkeypatch):
+    student_id = make_student(usn="1AB21CS042", full_name="Asha Rao")
+    login_as("staff")
+    meal_date = set_active_window(monkeypatch, "lunch")
+    token = token_for(app, student_id)
+
+    scan = client.post(SCAN, json={"token": token, "meal_type": "lunch"})
+    assert scan.status_code == 201
+    scanned = scan.get_json()
+    assert scanned["student"] == {"usn": "1AB21CS042", "full_name": "Asha Rao"}
+
+    collection_list = client.get(
+        f"/api/canteen/collections?date={meal_date}&meal_type=lunch"
+    )
+    assert collection_list.status_code == 200
+    collection = collection_list.get_json()["collections"][0]
+    assert collection["id"] == scanned["collection_id"]
+    assert collection["student"] == scanned["student"]
+    assert collection["collected_at"]
+
+    preparation = client.put(
+        f"/api/canteen/preparations/{meal_date}/lunch",
+        json={
+            "servings_prepared": 12,
+            "servings_leftover": 2,
+            "menu_notes": "Demo lunch",
+        },
+    )
+    assert preparation.status_code == 200
+    assert preparation.get_json()["servings_prepared"] == 12
+
+    summary = client.get(f"/api/canteen/collections/summary?date={meal_date}")
+    assert summary.status_code == 200
+    lunch = next(row for row in summary.get_json()["meals"] if row["meal_type"] == "lunch")
+    assert lunch["collected"] == 1
+    assert lunch["prepared"] == 12
+
+    duplicate = client.post(SCAN, json={"token": token, "meal_type": "lunch"})
+    assert duplicate.status_code == 409
+    assert error_code(duplicate) == "already_collected"
+    assert duplicate.get_json()["error"]["collected_at"] == collection["collected_at"]

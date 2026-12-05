@@ -39,9 +39,14 @@ async function api(method, path, body) {
 
   // Handle unsuccessful responses consistently.
   if (!response.ok) {
+    // API errors use {error: {code, message, ...details}}. Accept the flat
+    // shape too so older endpoints remain compatible.
+    const errorBody = data?.error && typeof data.error === "object" ? data.error : data;
     throw {
-      code: data?.code || response.status,
-      message: data?.message || "Something went wrong. Please try again."
+      code: errorBody?.code || response.status,
+      message: errorBody?.message || "Something went wrong. Please try again.",
+      status: response.status,
+      details: errorBody || {}
     };
   }
 
