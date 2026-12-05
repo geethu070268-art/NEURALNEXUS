@@ -1,1 +1,23 @@
-<!-- TODO: student/login page. Extends shared/base.html; data comes from /api via static/js. -->
+{% extends "shared/base.html" %}
+{% block title %}Student Login — NEURALNEXUS{% endblock %}
+{% block content %}
+<main class="student-shell">
+  <section class="student-card" aria-labelledby="page-title">
+    <p class="eyebrow">NEURALNEXUS · Student Portal</p>
+    <h1 id="page-title">Student login</h1>
+    <p class="muted">Sign in using your University Seat Number and password.</p>
+    <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
+    <form id="login-form" novalidate>
+      <label for="identifier">USN</label>
+      <input id="identifier" name="identifier" autocomplete="username" required maxlength="20" placeholder="e.g. 1AB21CS042">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="submit-button">Log in</button>
+    </form>
+    <p class="footer-note">New student? <a href="/register">Create an account</a></p>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/student/auth.js') }}"></script>
+{% endblock %}
