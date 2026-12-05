@@ -23,6 +23,24 @@ def error_code(response):
 
 # --- Registration -----------------------------------------------------------------
 
+def test_register_accepts_college_usn_format(client):
+    response = client.post(REGISTER, json=registration(usn="1BM26CS001"))
+    assert response.status_code == 201
+    assert response.get_json()["usn"] == "1BM26CS001"
+
+
+@pytest.mark.parametrize("bad_usn", [
+    "1BM2CS001",       # missing year digit
+    "1BM26CSE001",     # branch too long for the agreed format
+    "1BM26CS01",       # student number too short
+    "1BM26-CS001",     # punctuation is not allowed
+])
+def test_register_rejects_usn_outside_college_format(client, bad_usn):
+    response = client.post(REGISTER, json=registration(usn=bad_usn))
+    assert response.status_code == 400
+    assert error_code(response) == "validation_error"
+
+
 def test_register_creates_student(client, app):
     response = client.post(REGISTER, json=registration())
     assert response.status_code == 201

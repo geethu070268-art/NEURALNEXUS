@@ -24,3 +24,27 @@
 .student-footer a{color:#0f6b5c;font-weight:700;text-decoration:none}
 .student-footer a:hover{text-decoration:underline}
 @media(max-width:480px){.student-card{padding:24px 18px}.student-shell{padding:16px 12px}}
+
+
+/* Student dashboard and personal QR card. */
+.dashboard-card{max-width:620px}
+.dashboard-card h1{margin:0 0 8px;font-size:1.9rem}
+.eyebrow{margin:0 0 8px;color:#0f6b5c;font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.muted{color:#586779;line-height:1.5}
+.dashboard-links{display:flex;gap:12px;margin:22px 0}
+.dashboard-links a{color:#0f6b5c;font-weight:700;text-decoration:none}
+.dashboard-qr{margin:26px 0;padding:22px;border:1px solid #dce3ec;border-radius:14px;background:#fbfcfe;text-align:center}
+.dashboard-qr-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.dashboard-qr h2{margin:0;font-size:1.25rem}
+.qr-private-note{padding:5px 9px;border-radius:999px;background:#e6f4f1;color:#0f6b5c;font-size:.75rem;font-weight:700;white-space:nowrap}
+.qr-image-frame{display:flex;min-height:230px;align-items:center;justify-content:center;margin:18px auto;padding:12px;background:#fff;border:1px solid #e3e8ef;border-radius:12px;max-width:270px}
+.qr-image-frame img{display:block;width:100%;max-width:240px;height:auto;image-rendering:pixelated}
+.qr-image-frame p{margin:0;padding:20px}
+.qr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.secondary-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid #c8d2de;border-radius:9px;background:#fff;color:#263445;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.secondary-button:hover{background:#f2f6f9}
+.secondary-button:disabled{opacity:.6;cursor:wait}
+.qr-status{min-height:1.3em;margin:12px 0 0;color:#0f6b5c;font-size:.88rem}
+.qr-warning{margin:8px 0 0;color:#697789;font-size:.78rem}
+.status{margin:14px 0;padding:10px 12px;border-radius:9px;background:#fff3f2;color:#b42318}
+@media(max-width:480px){.dashboard-qr{padding:16px}.dashboard-qr-heading{align-items:flex-start;flex-direction:column}}

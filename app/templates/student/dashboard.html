@@ -9,8 +9,29 @@
     <div id="dashboard-status" class="status" role="status" aria-live="polite" hidden></div>
     <div class="dashboard-links">
       <a href="/student/plan">Meal plan</a>
-      <a href="/student/qr">My QR code</a>
     </div>
+
+    <section class="dashboard-qr" aria-labelledby="student-qr-heading">
+      <div class="dashboard-qr-heading">
+        <div>
+          <p class="eyebrow">Canteen identification</p>
+          <h2 id="student-qr-heading">Your student QR code</h2>
+        </div>
+        <span class="qr-private-note">Keep it personal</span>
+      </div>
+      <p class="muted">Show this code to canteen staff when collecting a meal. It is unique to your account.</p>
+      <div class="qr-image-frame">
+        <img id="student-qr-image" alt="Your personal student QR code" hidden>
+        <p id="qr-loading" class="muted" role="status">Loading your QR code…</p>
+      </div>
+      <div class="qr-actions">
+        <a id="qr-download" class="secondary-button" href="/api/student/qr.png" download="my-student-qr.png" hidden>Download QR</a>
+        <button type="button" id="qr-regenerate" class="secondary-button" hidden>Generate a new QR</button>
+      </div>
+      <p id="qr-status" class="qr-status" role="status" aria-live="polite"></p>
+      <p class="qr-warning">If you generate a new code, your previous QR code will stop working.</p>
+    </section>
+
     <button type="button" id="logout-button" class="secondary-button">Log out</button>
   </section>
 </main>

@@ -17,3 +17,8 @@ def student_register():
 @bp.get("/login")
 def student_login():
     return render_template("student/login.html")
+
+
+@bp.get("/student")
+def student_dashboard():
+    return render_template("student/dashboard.html")

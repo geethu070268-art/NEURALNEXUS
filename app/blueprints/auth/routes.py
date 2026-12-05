@@ -12,7 +12,7 @@ from ...services import auth_service
 
 bp = Blueprint("auth", __name__)
 
-USN_PATTERN = re.compile(r"^[A-Z0-9]{5,20}$")           # e.g. 1AB21CS042
+USN_PATTERN = re.compile(r"^[A-Z0-9]{3}[0-9]{2}[A-Z]{2}[0-9]{3}$")  # e.g. 1BM26CS001
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")  # simple shape check only
 MIN_PASSWORD_LENGTH = 8
 
@@ -45,7 +45,7 @@ def register_student():
     password = body.get("password")
 
     if usn is None or not USN_PATTERN.match(usn.upper()):
-        return validation_error("USN must be 5 to 20 letters or digits, e.g. 1AB21CS042.")
+        return validation_error("USN must follow the college format, e.g. 1BM26CS001.")
     if not full_name or len(full_name) > 100:
         return validation_error("Full name is required (at most 100 characters).")
     if not email or len(email) > 254 or not EMAIL_PATTERN.match(email):
