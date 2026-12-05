@@ -1,0 +1,16 @@
+{% extends "shared/base.html" %}
+{% block title %}Student Login — NEURALNEXUS{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">{% endblock %}
+{% block content %}
+<main class="student-shell"><section class="student-card" aria-labelledby="login-heading">
+  <header class="student-header"><span class="student-badge">Student Portal</span><h1 id="login-heading">Welcome back</h1><p>Log in using your USN and password.</p></header>
+  <div id="form-status" class="student-status" role="status" aria-live="polite" hidden></div>
+  <form id="login-form" class="student-form" novalidate>
+    <div class="student-field"><label for="login-usn">University Seat Number (USN)</label><input id="login-usn" name="identifier" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="e.g. 1BM26CS001" required><p class="student-field-error" id="error-login-usn" hidden></p></div>
+    <div class="student-field"><label for="login-password">Password</label><div class="student-password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" class="student-password-toggle" data-target="login-password">Show</button></div><p class="student-field-error" id="error-login-password" hidden></p></div>
+    <button class="student-submit" type="submit">Log in</button>
+  </form>
+  <footer class="student-footer">New to NEURALNEXUS? <a href="{{ url_for('pages.student_register') }}">Create an account</a></footer>
+</section></main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student/register.js') }}"></script>{% endblock %}

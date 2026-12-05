@@ -1,0 +1,28 @@
+{% extends "shared/base.html" %}
+{% block title %}Staff login | NEURALNEXUS{% endblock %}
+{% block content %}
+<main class="login-shell">
+  <section class="login-card">
+    <div class="eyebrow">CANTEEN STAFF</div>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to record meal collections and preparation totals.</p>
+    <form id="staff-login-form" novalidate>
+      <label class="field">
+        <span>Username</span>
+        <input id="staff-identifier" name="identifier" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="staff-password" name="password" type="password"
+               autocomplete="current-password" required>
+      </label>
+      <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
+      <button class="button button-primary button-wide" type="submit" id="login-submit">Sign in</button>
+    </form>
+    <p class="login-hint">Use the staff username created for this canteen.</p>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/canteen/login.js') }}"></script>
+{% endblock %}
