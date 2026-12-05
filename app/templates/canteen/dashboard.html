@@ -1,0 +1,85 @@
+{% extends "shared/base.html" %}
+{% block title %}Canteen dashboard | NEURALNEXUS{% endblock %}
+{% block content %}
+<main class="page-shell" id="dashboard-root" data-today="{{ today }}">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">SERVICE OVERVIEW</div>
+      <h1>Canteen dashboard</h1>
+      <p class="muted">Live meal collections, preparation and demand for today.</p>
+    </div>
+    <div class="date-box">
+      <span class="label">Today · IST</span>
+      <time id="today-date" datetime="{{ today }}">{{ today }}</time>
+    </div>
+  </section>
+  <div class="toolbar">
+    <p id="dashboard-status" class="muted" role="status" aria-live="polite">Loading today's summary…</p>
+    <button class="button button-secondary" type="button" id="refresh-dashboard">Refresh</button>
+  </div>
+  <section class="stats-grid" aria-label="Today's totals">
+    <article class="stat-card">
+      <span class="label">Prepared</span><strong id="total-prepared" class="stat-value">—</strong>
+      <span id="prepared-note" class="stat-note">Loading records</span>
+    </article>
+    <article class="stat-card">
+      <span class="label">Collected</span><strong id="total-collected" class="stat-value">—</strong>
+      <span class="stat-note">Recorded meal collections</span>
+    </article>
+    <article class="stat-card stat-card-accent">
+      <span class="label">Uncollected</span><strong id="total-uncollected" class="stat-value">—</strong>
+      <span class="stat-note">Prepared minus collected</span>
+    </article>
+  </section>
+  <section class="section-block">
+    <div class="section-heading">
+      <div><div class="eyebrow">BREAKFAST · LUNCH · DINNER</div><h2>Meal summary</h2></div>
+      <a class="text-link" href="{{ url_for('canteen_pages.preparations_page') }}">Record preparation →</a>
+    </div>
+    <div class="meal-grid">
+      <article class="meal-card" data-meal="breakfast">
+        <div class="meal-title-row"><div><h3>Breakfast</h3><p class="muted">Morning service</p></div><span class="meal-dot"></span></div>
+        <div class="meal-counts">
+          <div><span class="label">Collected</span><strong data-value="collected">—</strong></div>
+          <div><span class="label">Prepared</span><strong data-value="prepared">—</strong></div>
+          <div><span class="label">Uncollected</span><strong data-value="uncollected">—</strong></div>
+        </div>
+        <div class="demand-row"><span>Forecast <strong data-value="forecast">—</strong></span><span>Planned yes <strong data-value="planned">—</strong></span></div>
+      </article>
+      <article class="meal-card" data-meal="lunch">
+        <div class="meal-title-row"><div><h3>Lunch</h3><p class="muted">Midday service</p></div><span class="meal-dot"></span></div>
+        <div class="meal-counts">
+          <div><span class="label">Collected</span><strong data-value="collected">—</strong></div>
+          <div><span class="label">Prepared</span><strong data-value="prepared">—</strong></div>
+          <div><span class="label">Uncollected</span><strong data-value="uncollected">—</strong></div>
+        </div>
+        <div class="demand-row"><span>Forecast <strong data-value="forecast">—</strong></span><span>Planned yes <strong data-value="planned">—</strong></span></div>
+      </article>
+      <article class="meal-card" data-meal="dinner">
+        <div class="meal-title-row"><div><h3>Dinner</h3><p class="muted">Evening service</p></div><span class="meal-dot"></span></div>
+        <div class="meal-counts">
+          <div><span class="label">Collected</span><strong data-value="collected">—</strong></div>
+          <div><span class="label">Prepared</span><strong data-value="prepared">—</strong></div>
+          <div><span class="label">Uncollected</span><strong data-value="uncollected">—</strong></div>
+        </div>
+        <div class="demand-row"><span>Forecast <strong data-value="forecast">—</strong></span><span>Planned yes <strong data-value="planned">—</strong></span></div>
+      </article>
+    </div>
+  </section>
+  <section class="section-block">
+    <div class="section-heading">
+      <div><div class="eyebrow">LATEST ACTIVITY</div><h2>Today's collections</h2></div>
+      <a class="button button-primary" href="{{ url_for('canteen_pages.scanner_page') }}">Scan a meal</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time (IST)</th><th>Meal</th><th>Student</th><th>USN</th></tr></thead>
+        <tbody id="collections-table"><tr><td colspan="4" class="empty-cell">Loading collections…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/canteen/dashboard.js') }}"></script>
+{% endblock %}

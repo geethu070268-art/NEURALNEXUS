@@ -1,0 +1,44 @@
+{% extends "shared/base.html" %}
+{% block title %}Preparation records | NEURALNEXUS{% endblock %}
+{% block content %}
+<main class="page-shell" id="preparations-root" data-today="{{ today }}">
+  <section class="page-heading">
+    <div><div class="eyebrow">KITCHEN RECORDS</div><h1>Meal preparations</h1>
+      <p class="muted">Record how many servings were prepared. Leftovers can be added after service.</p></div>
+    <a class="button button-secondary" href="{{ url_for('canteen_pages.dashboard_page') }}">Back to dashboard</a>
+  </section>
+  <section class="panel">
+    <form id="preparation-form" class="preparation-form" novalidate>
+      <label class="field"><span>Meal date</span><input id="prep-date" type="date" required></label>
+      <label class="field"><span>Meal</span>
+        <select id="prep-meal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option></select>
+      </label>
+      <label class="field"><span>Servings prepared</span>
+        <input id="servings-prepared" type="number" min="0" step="1" inputmode="numeric" required>
+      </label>
+      <label class="field"><span>Servings left over <small>(optional)</small></span>
+        <input id="servings-leftover" type="number" min="0" step="1" inputmode="numeric" placeholder="Add after service">
+      </label>
+      <label class="field field-notes"><span>Menu notes <small>(optional)</small></span>
+        <input id="menu-notes" maxlength="500" placeholder="For example, vegetable pulao">
+      </label>
+      <div class="form-actions">
+        <p id="preparation-message" class="form-message" role="status" aria-live="polite"></p>
+        <button class="button button-primary" id="save-preparation" type="submit">Save preparation</button>
+      </div>
+    </form>
+  </section>
+  <section class="section-block">
+    <div class="section-heading"><div><div class="eyebrow">SELECTED DATE</div><h2>Recorded meals</h2></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Meal</th><th>Prepared</th><th>Left over</th><th>Menu notes</th><th>Last updated (IST)</th></tr></thead>
+        <tbody id="preparations-table"><tr><td colspan="5" class="empty-cell">Loading preparation records…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/canteen/preparations.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canteen Staff Dashboard — NEURALNEXUS</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-main">
+          <div class="brand-row">
+            <span class="demo-pill">Milestone 1 Demo</span>
+            <span id="unsaved-indicator" class="status-pill status-saved" aria-live="polite">
+              Dashboard up to date
+            </span>
+          </div>
+          <h1>Canteen Staff Dashboard</h1>
+          <p class="subtitle">Track prepared, collected, and uncollected meals for today.</p>
+        </div>
+        <div class="date-card" aria-label="Today's date">
+          <span class="date-label">Today</span>
+          <time id="today-date" class="date-value"></time>
+        </div>
+      </header>
+
+      <section class="summary-section" aria-labelledby="summary-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="summary-heading">Today’s Saved Totals</h2>
+            <p id="last-saved" class="muted-text">Showing initial demo counts</p>
+          </div>
+          <button type="button" id="save-all-btn" class="btn btn-primary">
+            Save Dashboard
+          </button>
+        </div>
+
+        <div class="summary-grid">
+          <article class="stat-card">
+            <span class="stat-label">Total Prepared</span>
+            <strong id="total-prepared" class="stat-value">0</strong>
+            <span class="stat-note">Across all 3 meals</span>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Total Collected</span>
+            <strong id="total-collected" class="stat-value">0</strong>
+            <span class="stat-note">Served so far</span>
+          </article>
+
+          <article class="stat-card stat-card-highlight">
+            <span class="stat-label">Total Uncollected</span>
+            <strong id="total-uncollected" class="stat-value">0</strong>
+            <span class="stat-note">Prepared minus collected</span>
+          </article>
+        </div>
+      </section>
+
+      <main aria-labelledby="meals-heading">
+        <div class="section-header meals-header">
+          <div>
+            <h2 id="meals-heading">Meal Sections</h2>
+            <p class="muted-text">
+              Update prepared and collected quantities, then save to refresh the dashboard.
+            </p>
+          </div>
+        </div>
+
+        <div id="meals-grid" class="meals-grid">
+          <section class="meal-card" data-meal="breakfast" aria-labelledby="meal-title-breakfast">
+            <div class="meal-card-header">
+              <div>
+                <h3 id="meal-title-breakfast">Breakfast</h3>
+                <p class="meal-window">Morning service</p>
+              </div>
+              <span class="saved-badge" id="saved-badge-breakfast">Saved: 16 uncollected</span>
+            </div>
+
+            <div class="meal-inputs">
+              <div class="field">
+                <label for="breakfast-prepared">Prepared</label>
+                <input
+                  id="breakfast-prepared"
+                  name="breakfast-prepared"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-meal="breakfast"
+                  data-field="prepared"
+                />
+              </div>
+
+              <div class="field">
+                <label for="breakfast-collected">Collected</label>
+                <input
+                  id="breakfast-collected"
+                  name="breakfast-collected"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-meal="breakfast"
+                  data-field="collected"
+                />
+              </div>
+            </div>
+
+            <p id="error-breakfast" class="field-error" role="alert" hidden></p>
+
+            <div class="meal-calculated">
+              <div>
+                <span class="calc-label">Uncollected (draft)</span>
+                <strong id="draft-uncollected-breakfast" class="calc-value">0</strong>
+              </div>
+              <div>
+                <span class="calc-label">Saved on dashboard</span>
+                <strong id="saved-summary-breakfast" class="calc-subvalue">0 / 0</strong>
+              </div>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-breakfast" class="progress-fill"></div>
+            </div>
+
+            <div class="meal-actions">
+              <button type="button" class="btn btn-secondary save-meal-btn" data-meal="breakfast">
+                Save Breakfast
+              </button>
+            </div>
+          </section>
+
+          <section class="meal-card" data-meal="lunch" aria-labelledby="meal-title-lunch">
+            <div class="meal-card-header">
+              <div>
+                <h3 id="meal-title-lunch">Lunch</h3>
+                <p class="meal-window">Midday service</p>
+              </div>
+              <span class="saved-badge" id="saved-badge-lunch">Saved: 45 uncollected</span>
+            </div>
+
+            <div class="meal-inputs">
+              <div class="field">
+                <label for="lunch-prepared">Prepared</label>
+                <input
+                  id="lunch-prepared"
+                  name="lunch-prepared"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-meal="lunch"
+                  data-field="prepared"
+                />
+              </div>
+
+              <div class="field">
+                <label for="lunch-collected">Collected</label>
+                <input
+                  id="lunch-collected"
+                  name="lunch-collected"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-meal="lunch"
+                  data-field="collected"
+                />
+              </div>
+            </div>
+
+            <p id="error-lunch" class="field-error" role="alert" hidden></p>
+
+            <div class="meal-calculated">
+              <div>
+                <span class="calc-label">Uncollected (draft)</span>
+                <strong id="draft-uncollected-lunch" class="calc-value">0</strong>
+              </div>
+              <div>
+                <span class="calc-label">Saved on dashboard</span>
+                <strong id="saved-summary-lunch" class="calc-subvalue">0 / 0</strong>
+              </div>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-lunch" class="progress-fill"></div>
+            </div>
+
+            <div class="meal-actions">
+              <button type="button" class="btn btn-secondary save-meal-btn" data-meal="lunch">
+                Save Lunch
+              </button>
+            </div>
+          </section>
+
+          <section class="meal-card" data-meal="dinner" aria-labelledby="meal-title-dinner">
+            <div class="meal-card-header">
+              <div>
+                <h3 id="meal-title-dinner">Dinner</h3>
+                <p class="meal-window">Evening service</p>
+              </div>
+              <span class="saved-badge" id="saved-badge-dinner">Saved: 38 uncollected</span>
+            </div>
+
+            <div class="meal-inputs">
+              <div class="field">
+                <label for="dinner-prepared">Prepared</label>
+                <input
+                  id="dinner-prepared"
+                  name="dinner-prepared"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-meal="dinner"
+                  data-field="prepared"
+                />
+              </div>
+
+              <div class="field">
+                <label for="dinner-collected">Collected</label>
+                <input
+                  id="dinner-collected"
+                  name="dinner-collected"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  data-meal="dinner"
+                  data-field="collected"
+                />
+              </div>
+            </div>
+
+            <p id="error-dinner" class="field-error" role="alert" hidden></p>
+
+            <div class="meal-calculated">
+              <div>
+                <span class="calc-label">Uncollected (draft)</span>
+                <strong id="draft-uncollected-dinner" class="calc-value">0</strong>
+              </div>
+              <div>
+                <span class="calc-label">Saved on dashboard</span>
+                <strong id="saved-summary-dinner" class="calc-subvalue">0 / 0</strong>
+              </div>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-dinner" class="progress-fill"></div>
+            </div>
+
+            <div class="meal-actions">
+              <button type="button" class="btn btn-secondary save-meal-btn" data-meal="dinner">
+                Save Dinner
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

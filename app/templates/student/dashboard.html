@@ -1,0 +1,20 @@
+{% extends "shared/base.html" %}
+{% block title %}Student Dashboard — NEURALNEXUS{% endblock %}
+{% block content %}
+<main class="student-shell">
+  <section class="student-card dashboard-card">
+    <p class="eyebrow">NEURALNEXUS · Student Portal</p>
+    <h1>Welcome, <span id="student-name">student</span></h1>
+    <p class="muted">You are signed in. Your session is managed securely by the Flask backend.</p>
+    <div id="dashboard-status" class="status" role="status" aria-live="polite" hidden></div>
+    <div class="dashboard-links">
+      <a href="/student/plan">Meal plan</a>
+      <a href="/student/qr">My QR code</a>
+    </div>
+    <button type="button" id="logout-button" class="secondary-button">Log out</button>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/student/dashboard.js') }}"></script>
+{% endblock %}

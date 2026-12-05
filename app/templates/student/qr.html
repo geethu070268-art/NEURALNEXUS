@@ -1,0 +1,12 @@
+{% extends "shared/base.html" %}
+{% block title %}My Meal QR — NEURALNEXUS{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">{% endblock %}
+{% block content %}<main class="student-shell"><section class="student-card">
+  <span class="student-badge">Student Portal</span><h1>My meal QR</h1><p>Show this code to canteen staff when collecting a meal.</p>
+  <div id="qr-status" class="student-status" role="status" aria-live="polite">Loading your QR code…</div>
+  <img id="student-qr-image" alt="Your personal meal collection QR code" hidden style="display:block;max-width:260px;width:100%;margin:18px auto">
+  <p id="qr-issued" class="student-footer"></p>
+  <button id="qr-regenerate" class="student-submit" type="button">Generate a new QR</button>
+  <p><a href="/student">Back to dashboard</a></p>
+</section></main>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student/qr.js') }}"></script>{% endblock %}

@@ -1,0 +1,26 @@
+/* Student registration and login pages. */
+.student-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px;background:#f4f6f9;color:#17212b}
+.student-card{width:100%;max-width:470px;padding:30px 26px;background:#fff;border:1px solid #dce3ec;border-radius:16px;box-shadow:0 10px 28px rgba(16,24,40,.08)}
+.student-header{margin-bottom:22px}
+.student-badge{display:inline-block;margin-bottom:10px;padding:4px 11px;border-radius:999px;background:#e6f4f1;color:#0f6b5c;font-size:.78rem;font-weight:700}
+.student-header h1{margin:0 0 7px;font-size:1.7rem;letter-spacing:-.025em}
+.student-header p{margin:0;color:#586779;font-size:.94rem}
+.student-form{display:flex;flex-direction:column;gap:16px}
+.student-field{display:flex;flex-direction:column;gap:6px}
+.student-field label{font-size:.9rem;font-weight:650}
+.student-field input{width:100%;min-width:0;padding:12px;border:1px solid #c8d2de;border-radius:10px;background:#fff;color:#17212b;font:inherit}
+.student-field input:focus{outline:0;border-color:#0f6b5c;box-shadow:0 0 0 3px rgba(15,107,92,.14)}
+.student-field input[aria-invalid=true]{border-color:#b42318;background:#fff7f6}
+.student-password-wrap{position:relative;display:flex;align-items:center}
+.student-password-wrap input{padding-right:76px}
+.student-password-toggle{position:absolute;right:8px;padding:5px 10px;border:1px solid #dce3ec;border-radius:8px;background:#f8fafc;color:#526172;font-weight:600;cursor:pointer}
+.student-field-error{margin:0;color:#b42318;font-size:.83rem}
+.student-status{margin:0 0 18px;padding:12px 14px;border:1px solid #bfd9fa;border-radius:10px;background:#eef6ff;color:#164885;font-size:.9rem}
+.student-status[data-kind=error]{border-color:#fecdca;background:#fef3f2;color:#b42318}
+.student-submit{width:100%;margin-top:4px;padding:12px 16px;border:0;border-radius:10px;background:#0f6b5c;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.student-submit:hover{background:#0b5448}
+.student-submit:disabled{opacity:.65;cursor:wait}
+.student-footer{margin-top:22px;padding-top:17px;border-top:1px solid #e3e8ef;text-align:center;color:#586779;font-size:.92rem}
+.student-footer a{color:#0f6b5c;font-weight:700;text-decoration:none}
+.student-footer a:hover{text-decoration:underline}
+@media(max-width:480px){.student-card{padding:24px 18px}.student-shell{padding:16px 12px}}
