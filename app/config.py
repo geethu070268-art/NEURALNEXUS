@@ -8,7 +8,10 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class BaseConfig:
     SECRET_KEY = os.environ.get("NEURALNEXUS_SECRET_KEY", "dev-only-change-me")
     # Absolute path, so the app finds the same database file whichever folder you start it from.
-    DATABASE = os.path.join(PROJECT_ROOT, "instance", "neuralnexus.db")
+    DATABASE = os.environ.get(
+        "NEURALNEXUS_DATABASE",
+        os.path.join(PROJECT_ROOT, "instance", "neuralnexus.db"),
+    )
 
     # Meal service windows (24h, canteen local time). Used by the scanner to infer meal_type.
     MEAL_WINDOWS = {

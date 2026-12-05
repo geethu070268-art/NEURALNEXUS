@@ -1,5 +1,6 @@
 """Application factory. Registers config, the DB teardown hook and all blueprints."""
 import os
+import sqlite3
 
 from flask import Flask
 
@@ -23,6 +24,17 @@ def create_app(config_object: str = "app.config.DevConfig") -> Flask:
 
     from . import db
     db.init_app(app)
+
+    @app.context_processor
+    def inject_dataset_label():
+        """Show a visible warning on every page when this is an isolated demo database."""
+        try:
+            row = db.get_db().execute(
+                "SELECT dataset_kind FROM dataset_info WHERE id = 1"
+            ).fetchone()
+        except sqlite3.Error:
+            row = None  # The database may not have been initialized yet.
+        return {"is_demo_dataset": bool(row and row["dataset_kind"] == "demo")}
 
     from .blueprints.auth.routes import bp as auth_bp
     from .blueprints.student.routes import bp as student_bp
