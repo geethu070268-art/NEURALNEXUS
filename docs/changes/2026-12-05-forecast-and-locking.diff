@@ -1,0 +1,325 @@
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/app/blueprints/student/routes.py /mnt/project-files/neuralnexus/app/blueprints/student/routes.py
+--- /tmp/nn_before/app/blueprints/student/routes.py	2026-12-05 05:03:29.821834090 +0000
++++ /mnt/project-files/neuralnexus/app/blueprints/student/routes.py	2026-12-05 05:04:21.585651000 +0000
+@@ -13,11 +13,8 @@
+ @bp.get("/meal-plans/<week_start>")
+ def get_meal_plan(week_start): raise NotImplementedError
+ 
+-@bp.put("/meal-plans/<week_start>")
+-def put_meal_plan(week_start): raise NotImplementedError
+-
+-@bp.delete("/meal-plans/<week_start>")
+-def delete_meal_plan(week_start): raise NotImplementedError
++@bp.post("/meal-plans/<week_start>")
++def submit_meal_plan(week_start): raise NotImplementedError  # one-time; no edit/delete routes by design
+ 
+ @bp.get("/qr")
+ def get_qr(): raise NotImplementedError
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/app/config.py /mnt/project-files/neuralnexus/app/config.py
+--- /tmp/nn_before/app/config.py	2026-12-05 05:03:29.949834095 +0000
++++ /mnt/project-files/neuralnexus/app/config.py	2026-12-05 05:04:21.003339000 +0000
+@@ -12,9 +12,7 @@
+         "lunch": ("12:00", "15:00"),
+         "dinner": ("19:00", "22:00"),
+     }
+-    # Weekly plans for week W (Monday start) lock at this weekday/time in week W-1.
+-    PLAN_LOCK_WEEKDAY = 6          # 0=Mon ... 6=Sun
+-    PLAN_LOCK_TIME = "20:00"
++    # Weekly plans lock immediately on submission; there is no editing window.
+ 
+     # Forecasting knobs
+     FORECAST_LOOKBACK_WEEKS = 8    # history used for collection-rate adjustment
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/app/services/forecast_service.py /mnt/project-files/neuralnexus/app/services/forecast_service.py
+--- /tmp/nn_before/app/services/forecast_service.py	2026-12-05 05:03:30.529834115 +0000
++++ /mnt/project-files/neuralnexus/app/services/forecast_service.py	2026-12-05 05:04:21.191196000 +0000
+@@ -1,6 +1,7 @@
+ """Plan-driven demand forecast. Owner: Dev C. Algorithm in docs/ARCHITECTURE.md §6.
+ 
+-predicted = round(planned_yes * show_rate + walk_in_estimate)
++predicted = round(planned_yes * historical_show_rate)
++Only students with a submitted plan and will_attend = 1 contribute; no walk-in term.
+ """
+ 
+ 
+@@ -13,11 +14,6 @@
+     raise NotImplementedError
+ 
+ 
+-def walk_in_estimate(meal_date: str, meal_type: str) -> float:
+-    """Historical average of collections by students with no 'yes' plan, same meal_type and weekday."""
+-    raise NotImplementedError
+-
+-
+ def generate(meal_date: str, meal_type: str) -> dict:
+     """Compute and upsert one row into `forecasts` (including the baseline). Returns the row."""
+     raise NotImplementedError
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/database/schema.sql /mnt/project-files/neuralnexus/database/schema.sql
+--- /tmp/nn_before/database/schema.sql	2026-12-05 05:03:33.917834236 +0000
++++ /mnt/project-files/neuralnexus/database/schema.sql	2026-12-05 05:04:21.310606000 +0000
+@@ -46,19 +46,20 @@
+ -- 2. Weekly meal plans (optional per student) ----------------------------------
+ -- One header row per student per week, one item per (date, meal).
+ -- A missing item means "no answer", which is NOT the same as will_attend = 0.
++-- Plans are LOCKED ON SUBMISSION: header + items are inserted in one transaction and the
++-- triggers below reject any later UPDATE or DELETE. Students are deactivated, never deleted.
+ 
+ CREATE TABLE meal_plans (
+     id              INTEGER PRIMARY KEY AUTOINCREMENT,
+-    student_id      INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
++    student_id      INTEGER NOT NULL REFERENCES students(id),
+     week_start      TEXT    NOT NULL,                 -- Monday
+     submitted_at    TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
+-    updated_at      TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
+     UNIQUE (student_id, week_start)
+ );
+ 
+ CREATE TABLE meal_plan_items (
+     id              INTEGER PRIMARY KEY AUTOINCREMENT,
+-    meal_plan_id    INTEGER NOT NULL REFERENCES meal_plans(id) ON DELETE CASCADE,
++    meal_plan_id    INTEGER NOT NULL REFERENCES meal_plans(id),
+     meal_date       TEXT    NOT NULL,
+     meal_type       TEXT    NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'dinner')),
+     will_attend     INTEGER NOT NULL CHECK (will_attend IN (0, 1)),
+@@ -66,6 +67,15 @@
+ );
+ CREATE INDEX idx_plan_items_meal ON meal_plan_items (meal_date, meal_type, will_attend);
+ 
++CREATE TRIGGER trg_meal_plans_no_update BEFORE UPDATE ON meal_plans
++BEGIN SELECT RAISE(ABORT, 'plan_locked: submitted meal plans cannot be changed'); END;
++CREATE TRIGGER trg_meal_plans_no_delete BEFORE DELETE ON meal_plans
++BEGIN SELECT RAISE(ABORT, 'plan_locked: submitted meal plans cannot be deleted'); END;
++CREATE TRIGGER trg_plan_items_no_update BEFORE UPDATE ON meal_plan_items
++BEGIN SELECT RAISE(ABORT, 'plan_locked: submitted meal plans cannot be changed'); END;
++CREATE TRIGGER trg_plan_items_no_delete BEFORE DELETE ON meal_plan_items
++BEGIN SELECT RAISE(ABORT, 'plan_locked: submitted meal plans cannot be deleted'); END;
++
+ -- 3. QR tokens -------------------------------------------------------------------
+ -- The QR image encodes only `token`. Regenerating revokes the old token.
+ 
+@@ -123,8 +133,7 @@
+     meal_type           TEXT    NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'dinner')),
+     planned_yes_count   INTEGER NOT NULL,             -- students whose plan says will_attend = 1
+     show_rate           REAL    NOT NULL,             -- historical P(collect | planned yes)
+-    walk_in_estimate    REAL    NOT NULL,             -- historical collections without a yes plan
+-    predicted_count     INTEGER NOT NULL,             -- round(planned_yes_count * show_rate + walk_in_estimate)
++    predicted_count     INTEGER NOT NULL,             -- round(planned_yes_count * show_rate); no walk-in term
+     baseline_count      REAL    NOT NULL,             -- mean historical collections, same weekday + meal
+     history_samples     INTEGER NOT NULL DEFAULT 0,   -- past meals used; low = low confidence
+     model_version       TEXT    NOT NULL DEFAULT 'v1',
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/docs/API.md /mnt/project-files/neuralnexus/docs/API.md
+--- /tmp/nn_before/docs/API.md	2026-12-05 05:03:34.213834247 +0000
++++ /mnt/project-files/neuralnexus/docs/API.md	2026-12-05 05:04:20.960731000 +0000
+@@ -11,7 +11,7 @@
+ * Dates `YYYY-MM-DD`; `meal_type` ∈ `breakfast | lunch | dinner`; `week_start` must be a Monday.
+ * Errors always look like:
+   ```json
+-  { "error": { "code": "plan_locked", "message": "Plans for this week are locked." } }
++  { "error": { "code": "plan_already_submitted", "message": "You have already submitted a plan for this week." } }
+   ```
+   Common codes: `validation_error` (400), `unauthorized` (401), `forbidden` (403),
+   `not_found` (404), `conflict` / specific codes (409).
+@@ -58,8 +58,7 @@
+ | GET | `/profile` | Own profile |
+ | PATCH | `/profile` | Update name, department, hostel, password |
+ | GET | `/meal-plans/<week_start>` | Own plan for a week (empty if none) |
+-| PUT | `/meal-plans/<week_start>` | Create or replace own plan for a week |
+-| DELETE | `/meal-plans/<week_start>` | Withdraw own plan (before lock) |
++| POST | `/meal-plans/<week_start>` | Submit own plan for a week (once; locked immediately) |
+ | GET | `/qr` | Active token metadata |
+ | GET | `/qr.png` | Active QR as PNG image |
+ | POST | `/qr/regenerate` | Revoke current token, issue a new one |
+@@ -67,23 +66,25 @@
+ 
+ **GET /meal-plans/2026-12-07**
+ ```json
+-{ "week_start": "2026-12-07", "locked": false, "lock_at": "2026-12-06 20:00:00",
++{ "week_start": "2026-12-07", "submitted": true, "can_submit": false,
+   "submitted_at": "2026-12-04 18:10:00",
+   "items": [
+     { "meal_date": "2026-12-07", "meal_type": "breakfast", "will_attend": true },
+     { "meal_date": "2026-12-07", "meal_type": "lunch",     "will_attend": false }
+   ] }
+ ```
+-No plan yet → same shape with `"submitted_at": null, "items": []`.
++No plan yet → same shape with `"submitted": false, "submitted_at": null, "items": []`.
++`can_submit` is true only when no plan exists and the week has not started.
+ 
+-**PUT /meal-plans/2026-12-07**: replaces all items for that week.
++**POST /meal-plans/2026-12-07**: submits the plan for that week. It is locked immediately:
++there is no endpoint to edit, resubmit or delete it.
+ ```json
+ { "items": [ { "meal_date": "2026-12-07", "meal_type": "lunch", "will_attend": true }, ... ] }
+ ```
+ Rules: every `meal_date` must fall inside the week; at most one item per (date, meal); meals the
+ student leaves out are stored as "no answer".
+-Responses: `200` with the GET shape. Errors: `400 validation_error`, `400 not_a_monday`,
+-`409 plan_locked`.
++Responses: `201` with the GET shape. Errors: `400 validation_error`, `400 not_a_monday`,
++`409 plan_already_submitted`, `422 week_already_started`.
+ 
+ **GET /qr** → `{ "token_id": 5, "issued_at": "...", "image_url": "/api/student/qr.png" }`
+ (The raw token is only inside the PNG.)
+@@ -155,7 +156,7 @@
+ 
+ **GET /plan-summary?week_start=2026-12-07**
+ ```json
+-{ "week_start": "2026-12-07", "locked": true,
++{ "week_start": "2026-12-07", "plans_submitted": 265,
+   "days": [ { "meal_date": "2026-12-07",
+               "meals": { "breakfast": { "yes": 180, "no": 40, "no_answer": 300 },
+                          "lunch":     { "yes": 240, "no": 25, "no_answer": 255 },
+@@ -176,7 +177,7 @@
+ { "forecasts": [
+   { "meal_date": "2026-12-07", "meal_type": "lunch",
+     "predicted_count": 228, "baseline_count": 251.5,
+-    "planned_yes_count": 240, "show_rate": 0.83, "walk_in_estimate": 28.8,
++    "planned_yes_count": 240, "show_rate": 0.95,
+     "history_samples": 8, "low_confidence": false,
+     "model_version": "v1", "generated_at": "2026-12-06 20:05:00" } ] }
+ ```
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/docs/ARCHITECTURE.md /mnt/project-files/neuralnexus/docs/ARCHITECTURE.md
+--- /tmp/nn_before/docs/ARCHITECTURE.md	2026-12-05 05:03:34.305834250 +0000
++++ /mnt/project-files/neuralnexus/docs/ARCHITECTURE.md	2026-12-05 05:04:21.027083000 +0000
+@@ -56,7 +56,7 @@
+ ├── requirements.txt           # Flask, qrcode[pil], pytest
+ ├── app/
+ │   ├── __init__.py            # create_app(): config, db, blueprints
+-│   ├── config.py              # meal windows, plan lock time, forecast knobs
++│   ├── config.py              # meal windows, forecast knobs
+ │   ├── db.py                  # get_db(), init-db and create-staff CLI commands
+ │   ├── errors.py              # shared JSON error format
+ │   ├── auth_utils.py          # @login_required(role) decorator
+@@ -110,7 +110,7 @@
+ |---|---|---|
+ | `students` | Student accounts | `roll_number`, `email` unique |
+ | `staff_users` | Canteen accounts | role `staff` or `manager` |
+-| `meal_plans` | One row per student per week (Monday `week_start`) | unique (student, week) |
++| `meal_plans` | One row per student per week (Monday `week_start`) | unique (student, week); immutable once submitted |
+ | `meal_plan_items` | One row per (date, meal) the student answered | `will_attend` 0/1; a missing row means "no answer" |
+ | `qr_tokens` | Opaque tokens encoded in the QR | at most one active token per student |
+ | `meal_collections` | One row per scanned meal | a student collects each meal once (voided scans excluded) |
+@@ -132,16 +132,18 @@
+ 
+ Design choices worth knowing:
+ 
+-* **Meal plans are optional and "no answer" is kept distinct from "no".** Forecasting treats
+-  non-planners through the walk-in estimate rather than assuming they skip the meal.
++* **Meal plans are optional, and only "yes" answers drive the forecast.** Students with no
++  plan, a "no", or no answer for a meal contribute nothing to predicted demand. "No answer" is
++  still stored distinctly from "no" (a missing item vs `will_attend = 0`) for reporting.
++* **A submitted plan is final.** Plans are written once and the database rejects any later
++  update or delete (triggers in `schema.sql`), so the number the canteen cooks against can't drift.
+ * **Double-scan protection is in the database**, via a partial unique index, not just in
+   Python. Two scanners scanning the same student at once cannot create two rows.
+ * **Scans are voided, not deleted**, so mistakes are auditable and history stays intact.
+ * **Quantities are in servings**, so prepared, collected and forecast numbers are directly
+   comparable. Waste estimate = `servings_prepared − collected_count` (or `servings_leftover`
+   when staff record it).
+-* **Forecast rows store their inputs** (`planned_yes_count`, `show_rate`, `walk_in_estimate`,
+-  `history_samples`) so the dashboard can explain every number.
++* **Forecast rows store their inputs** (`planned_yes_count`, `show_rate`, `history_samples`) so the dashboard can explain every number.
+ 
+ ---
+ 
+@@ -150,12 +152,16 @@
+ ### 5.1 Registration and weekly planning (student portal)
+ 
+ 1. Student registers → `students` row + first `qr_tokens` row created.
+-2. Student opens "Plan my week", picks next week's Monday, ticks yes/no per meal.
+-3. `PUT /api/student/meal-plans/<week_start>` upserts the `meal_plans` header and replaces
+-   its items.
+-4. Plans lock at `PLAN_LOCK_WEEKDAY`/`PLAN_LOCK_TIME` (default Sunday 20:00) before the week
+-   starts. After the lock, the API returns `409 plan_locked`. The lock gives the canteen a stable
+-   number to cook against.
++2. Student opens "Plan my week", picks an upcoming week's Monday, ticks yes/no per meal.
++3. The page shows a confirmation ("You can't change this plan after submitting"), then calls
++   `POST /api/student/meal-plans/<week_start>`, which inserts the `meal_plans` header and all
++   its items in one transaction.
++4. **The plan is locked the moment it is submitted.** There is no edit, resubmit or withdraw
++   endpoint. A second submission for the same week returns `409 plan_already_submitted`; the
++   database also blocks updates and deletes on plan rows.
++5. Plans can only be submitted for weeks that have not started yet (`week_start` after today),
++   otherwise `422 week_already_started`. This keeps a forecast that was generated for the
++   current week from being contradicted mid-week.
+ 
+ ### 5.2 QR generation
+ 
+@@ -181,8 +187,9 @@
+ 
+ ### 5.5 Forecast generation
+ 
+-Triggered by staff (`POST /api/forecast/generate`) for a date or a whole week, typically right
+-after plans lock. Later this can become a scheduled CLI command; the service is already
++Triggered by staff (`POST /api/forecast/generate`) for a date or a whole week, typically the
++day before the week starts, once submissions for that week have closed. Because plans are
++locked on submission, regenerating earlier only ever adds newly submitted "yes" answers. Later this can become a scheduled CLI command; the service is already
+ request-independent.
+ 
+ ---
+@@ -200,21 +207,22 @@
+ 
+ ### 6.2 Adjustment by historical collection behaviour
+ 
+-Students who plan "yes" don't always show, and some students eat without planning. Two
+-historical quantities, over the last `FORECAST_LOOKBACK_WEEKS` (default 8) occurrences of the
+-same weekday and meal:
++Students who plan "yes" don't always show. History is used for exactly one thing: the
++show-up rate of planned students, over the last `FORECAST_LOOKBACK_WEEKS` (default 8)
++occurrences of the same weekday and meal:
+ 
+ ```
+-show_rate        = Σ planned-yes students who collected  /  Σ planned-yes students
+-walk_in_estimate = mean count of collections by students WITHOUT a yes plan
+-                   (no plan, no answer, or planned "no")
++historical_show_rate = Σ planned-yes students who collected  /  Σ planned-yes students
+ 
+-predicted_count  = round(planned_yes × show_rate + walk_in_estimate)
++predicted_count      = round(planned_yes × historical_show_rate)
+ ```
+ 
++Only students who submitted a plan and selected "yes" contribute. Collections by students
++without a "yes" (no plan, no answer, or planned "no") are **not** added back into the forecast
++in any form; they appear only in `actual` and the baseline when meals are compared.
++
+ Cold start: if fewer than `MIN_HISTORY_SAMPLES` (default 3) past meals exist, use
+-`DEFAULT_SHOW_RATE` (0.85) and a walk-in estimate of 0, and report `history_samples` so the UI
+-can flag low confidence.
++`DEFAULT_SHOW_RATE` (0.85), and report `history_samples` so the UI can flag low confidence.
+ 
+ ### 6.3 Baseline for comparison
+ 
+diff -ru -x __pycache__ -x '*.db' /tmp/nn_before/docs/TEAM_GUIDE.md /mnt/project-files/neuralnexus/docs/TEAM_GUIDE.md
+--- /tmp/nn_before/docs/TEAM_GUIDE.md	2026-12-05 05:03:34.421834254 +0000
++++ /mnt/project-files/neuralnexus/docs/TEAM_GUIDE.md	2026-12-05 05:04:21.020677000 +0000
+@@ -31,7 +31,7 @@
+ 4. **All frontend calls go through `static/js/shared/api.js`**, so error handling and the
+    session cookie work the same everywhere.
+ 5. **Errors use `errors.api_error(code, message, status)`**, so the UI can switch on `code`.
+-6. **Config, not constants.** Meal windows, lock time and forecast knobs live in `config.py`.
++6. **Config, not constants.** Meal windows and forecast knobs live in `config.py`.
+ 
+ ## 3. Local setup (each developer)
+ 
+@@ -54,7 +54,7 @@
+ * Small PRs (aim for under ~300 lines). One reviewer minimum: the owner of the code touched;
+   if you own it, any teammate.
+ * A PR includes tests for the endpoints it implements and passes `pytest`.
+-* Commit messages: imperative, e.g. `Add PUT /api/student/meal-plans`.
++* Commit messages: imperative, e.g. `Add POST /api/student/meal-plans`.
+ * Rebase on `main` before merging; squash-merge.
+ 
+ ## 5. Build order (dependencies between slices)
+@@ -64,11 +64,11 @@
+ 1. **Dev C**: `db.py`, `errors.py`, `api.js`, `tests/conftest.py`, schema review. *Unblocks everyone.*
+ 2. **Dev A**: register/login/me + `@login_required`. *Unblocks Dev B's and Dev C's protected routes.*
+ 3. In parallel:
+-   * Dev A: meal plans + QR issue/PNG.
++   * Dev A: one-time meal plan submission (with confirm dialog) + QR issue/PNG.
+    * Dev B: `create-staff`, `meal_window`, `POST /scan`, preparations.
+    * Dev C: `seed_demo_data.py`, `plan-summary`, baseline, forecast.
+ 4. **Dev B + Dev C**: canteen dashboard (summary + comparison).
+-5. Everyone: end-to-end walk-through: register → plan → lock → generate forecast → scan →
++5. Everyone: end-to-end walk-through: register → submit plan (now locked) → generate forecast → scan →
+    record prep → comparison.
+ 
+ Until auth lands, Dev B and Dev C can test with a temporary fixture that sets
