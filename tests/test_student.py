@@ -239,6 +239,33 @@ def test_students_only_see_their_own_plan(app, client, student, make_student):
 
 # --- Profile, QR and collection history ---------------------------------------------------
 
+def test_register_sign_in_and_show_student_qr(client):
+    registration = {
+        "usn": "1BM26CS001", "full_name": "Asha Rao", "email": "asha@college.edu",
+        "password": "student-pass-123",
+    }
+    created = client.post("/api/auth/student/register", json=registration)
+    assert created.status_code == 201
+
+    signed_in = client.post("/api/auth/login", json={
+        "role": "student", "identifier": registration["usn"],
+        "password": registration["password"],
+    })
+    assert signed_in.status_code == 200
+    assert signed_in.get_json()["role"] == "student"
+
+    qr_page = client.get("/student/qr")
+    assert qr_page.status_code == 200
+    assert b"student-qr-image" in qr_page.data
+
+    metadata = client.get("/api/student/qr")
+    assert metadata.status_code == 200
+    assert metadata.get_json()["image_url"] == "/api/student/qr.png"
+    image = client.get(metadata.get_json()["image_url"])
+    assert image.status_code == 200
+    assert image.mimetype == "image/png"
+    assert image.data.startswith(b"\x89PNG\r\n\x1a\n")
+
 def test_get_own_profile(client, student):
     response = client.get("/api/student/profile")
     assert response.status_code == 200
