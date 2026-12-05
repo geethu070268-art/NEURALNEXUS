@@ -45,10 +45,12 @@ pytest
 ```
 
 Each developer has their own `instance/neuralnexus.db`; it is git-ignored. Use
-`scripts/seed_demo_data.py` (Dev C) to get several weeks of fake history for forecasting, but
-only in a separate local database file. The script must set `dataset_info.dataset_kind = 'demo'`
-before writing anything, and must refuse to run against a database labelled `real`. Never copy
-demo rows into a real database.
+`python scripts/seed_demo_data.py` (Dev C) to create an isolated `instance/neuralnexus-demo.db`
+with several weeks of fake history for forecasting. The script sets
+`dataset_info.dataset_kind = 'demo'` before writing sample rows, prompts for a local demo password,
+and refuses to overwrite any existing database file. Run the app with
+`NEURALNEXUS_DATABASE=instance/neuralnexus-demo.db` to use it. Never copy demo rows into a real
+database.
 
 ## 4. Git workflow
 
