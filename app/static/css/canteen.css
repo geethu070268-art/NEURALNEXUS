@@ -150,6 +150,11 @@ th { background: var(--surface-soft); color: #52647a; font-size: .74rem; letter-
 td { font-size: .88rem; }
 tbody tr:last-child td { border-bottom: 0; }
 .empty-cell { padding: 24px 15px; color: var(--muted); text-align: center; }
+.forecast-panel { padding: 20px; }
+.forecast-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 16px 0 8px; }
+.forecast-controls label { color: var(--muted); font-size: .88rem; font-weight: 700; }
+.forecast-controls input { min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); font: inherit; }
+.forecast-note { margin: 10px 0 0; color: var(--muted); font-size: .82rem; }
 
 .button {
   min-height: 42px;

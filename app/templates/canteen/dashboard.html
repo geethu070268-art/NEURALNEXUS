@@ -1,5 +1,7 @@
 {% extends "shared/base.html" %}
+{% block body_class %}canteen-app{% endblock %}
 {% block title %}Canteen dashboard | NEURALNEXUS{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/canteen.css') }}">{% endblock %}
 {% block content %}
 <main class="page-shell" id="dashboard-root" data-today="{{ today }}">
   <section class="page-heading">
@@ -30,6 +32,25 @@
       <span class="label">Uncollected</span><strong id="total-uncollected" class="stat-value">—</strong>
       <span class="stat-note">Prepared minus collected</span>
     </article>
+  </section>
+  <section class="section-block panel forecast-panel" aria-labelledby="forecast-heading">
+    <div class="section-heading">
+      <div><div class="eyebrow">UPCOMING DEMAND</div><h2 id="forecast-heading">Forecast and preparation recommendation</h2>
+        <p class="muted">Compare the plan-based forecast with recent same-weekday collections before preparing.</p></div>
+    </div>
+    <form id="forecast-form" class="forecast-controls">
+      <label for="forecast-date">Forecast date</label>
+      <input id="forecast-date" name="date" type="date" required>
+      <button class="button button-primary" id="generate-forecast" type="submit">Generate forecast</button>
+    </form>
+    <p id="forecast-status" class="muted" role="status" aria-live="polite">Choose a future date to view or generate its forecast.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Meal</th><th>Planned yes</th><th>Forecast</th><th>Same-weekday baseline</th><th>Suggested preparation</th></tr></thead>
+        <tbody id="forecast-table"><tr><td colspan="5" class="empty-cell">No forecast loaded.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="forecast-note">Suggested preparation equals the forecasted servings. The baseline is the average collected on the same weekday and meal in the recent history window. Low-confidence or demo results are labeled.</p>
   </section>
   <section class="section-block">
     <div class="section-heading">

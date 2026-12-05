@@ -1,5 +1,7 @@
 {% extends "shared/base.html" %}
+{% block body_class %}canteen-app{% endblock %}
 {% block title %}Staff login | NEURALNEXUS{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/canteen.css') }}">{% endblock %}
 {% block content %}
 <main class="login-shell">
   <section class="login-card">
