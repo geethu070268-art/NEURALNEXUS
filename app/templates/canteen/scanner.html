@@ -1,1 +1,58 @@
-<!-- TODO: canteen/scanner page. Extends shared/base.html; data comes from /api via static/js. -->
+{% extends "shared/base.html" %}
+{% block title %}Meal collection | NEURALNEXUS{% endblock %}
+{% block content %}
+<main class="page-shell" id="scanner-root" data-today="{{ today }}">
+  <section class="page-heading">
+    <div><div class="eyebrow">MEAL COLLECTION</div><h1>Scan student QR</h1>
+      <p class="muted">Scan the student's QR token to record their meal collection.</p></div>
+    <a class="button button-secondary" href="{{ url_for('canteen_pages.dashboard_page') }}">Back to dashboard</a>
+  </section>
+  <div class="scanner-layout">
+    <section class="panel scanner-panel">
+      <div class="section-heading"><div><h2>Camera scanner</h2><p class="muted">Allow camera access when your browser asks.</p></div></div>
+      <div class="camera-frame">
+        <video id="camera-preview" autoplay playsinline muted aria-label="QR camera preview"></video>
+        <div id="camera-placeholder" class="camera-placeholder"><span class="camera-icon" aria-hidden="true">▦</span><span>Camera preview appears here</span></div>
+      </div>
+      <div class="button-row">
+        <button class="button button-secondary" type="button" id="start-camera">Start camera</button>
+        <button class="button button-quiet" type="button" id="stop-camera" disabled>Stop camera</button>
+      </div>
+      <p id="camera-message" class="form-message" role="status" aria-live="polite">If camera scanning is unavailable, enter the QR token below.</p>
+    </section>
+    <section class="panel">
+      <div class="eyebrow">MANUAL ENTRY</div><h2>Record a collection</h2>
+      <p class="muted">The QR contains an opaque token. Student name and USN are looked up by the server.</p>
+      <form id="scan-form" novalidate>
+        <label class="field"><span>QR token</span>
+          <input id="qr-token" name="token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scan or paste the QR token" required>
+        </label>
+        <label class="field"><span>Meal session</span>
+          <select id="meal-type" name="meal_type">
+            <option value="">Use the current service window</option>
+            <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option>
+          </select>
+        </label>
+        <p id="scan-message" class="form-message" role="status" aria-live="polite"></p>
+        <button class="button button-primary button-wide" id="scan-submit" type="submit">Record meal</button>
+      </form>
+    </section>
+  </div>
+  <section class="panel scan-result" id="scan-result" hidden aria-live="polite">
+    <div class="result-mark" aria-hidden="true">✓</div>
+    <div>
+      <div class="eyebrow">COLLECTION RECORDED</div><h2 id="result-name">—</h2>
+      <dl class="result-details">
+        <div><dt>USN</dt><dd id="result-usn">—</dd></div>
+        <div><dt>Meal</dt><dd id="result-meal">—</dd></div>
+        <div><dt>Date</dt><dd id="result-date">—</dd></div>
+        <div><dt>Time (IST)</dt><dd id="result-time">—</dd></div>
+        <div><dt>Planned</dt><dd id="result-planned">—</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/canteen/scanner.js') }}"></script>
+{% endblock %}
