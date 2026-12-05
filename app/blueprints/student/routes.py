@@ -1,10 +1,11 @@
 """/api/student — profile, weekly meal plans, QR, own history. Owner: Dev A. See docs/API.md §2."""
 from datetime import date, timedelta
 
-from flask import Blueprint, request, jsonify, make_response
+from flask import Blueprint, request, make_response
 
 from ...auth_utils import current_user, login_required
 from ...errors import api_error
+from ...services import auth_service
 from ...services import meal_plan_service
 from ...services import qr_service
 from ...services.meal_plan_service import MEAL_TYPES, MealPlanError
@@ -22,7 +23,40 @@ def get_profile():
 @bp.patch("/profile")
 @login_required("student")
 def update_profile():
-    return api_error("not_implemented", "Profile editing is not available yet.", 501)
+    body = request.get_json(silent=True)
+    allowed = {"full_name", "department", "hostel", "password"}
+    if not isinstance(body, dict) or not body or set(body) - allowed:
+        return api_error("validation_error", "Send one or more supported profile fields.", 400)
+
+    fields = {}
+    for name in ("full_name", "department", "hostel"):
+        if name not in body:
+            continue
+        value = body[name]
+        if value is None and name in ("department", "hostel"):
+            fields[name] = None
+            continue
+        if not isinstance(value, str):
+            return api_error("validation_error", f"{name} must be text.", 400)
+        value = value.strip()
+        if name == "full_name":
+            if not value or len(value) > 100:
+                return api_error("validation_error", "full_name is required (at most 100 characters).", 400)
+        elif len(value) > 50:
+            return api_error("validation_error", f"{name} must be at most 50 characters.", 400)
+        fields[name] = value or None
+
+    if "password" in body:
+        password = body["password"]
+        if not isinstance(password, str) or not 8 <= len(password) <= 128:
+            return api_error("validation_error", "Password must be 8 to 128 characters.", 400)
+        fields["password"] = password
+
+    try:
+        profile = auth_service.update_student_profile(current_user()["id"], fields)
+    except ValueError as exc:
+        return api_error("validation_error", str(exc), 400)
+    return profile
 
 # --- Weekly meal plans ------------------------------------------------------------------
 # The student is always taken from the session, never from the URL or body, so a student can

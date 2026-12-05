@@ -235,3 +235,95 @@ def test_students_only_see_their_own_plan(app, client, student, make_student):
     # ...and the other student can still submit their own plan for the same week.
     assert other.post(url(monday), json={"items": [item(monday, 0, "lunch", False)]}).status_code == 201
     assert client.get(url(monday)).get_json()["items"][0]["will_attend"] is True
+
+
+# --- Profile, QR and collection history ---------------------------------------------------
+
+def test_get_own_profile(client, student):
+    response = client.get("/api/student/profile")
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "usn": "1AB21CS042", "full_name": "Asha Rao",
+        "email": "1ab21cs042@college.edu", "department": None, "hostel": None,
+    }
+
+
+def test_profile_requires_student_login(client):
+    assert client.get("/api/student/profile").status_code == 401
+    assert client.patch("/api/student/profile", json={"full_name": "Asha Rao"}).status_code == 401
+
+
+def test_patch_own_profile_and_password(client, student):
+    response = client.patch("/api/student/profile", json={
+        "full_name": "Asha Updated", "department": "CSE", "hostel": "H2",
+        "password": "new-password-123",
+    })
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "usn": "1AB21CS042", "full_name": "Asha Updated",
+        "email": "1ab21cs042@college.edu", "department": "CSE", "hostel": "H2",
+    }
+    assert client.post("/api/auth/login", json={
+        "role": "student", "identifier": "1AB21CS042", "password": "new-password-123",
+    }).status_code == 200
+
+
+@pytest.mark.parametrize("body", [None, {}, {"email": "new@example.edu"},
+                                  {"full_name": " "}, {"full_name": 5},
+                                  {"department": "x" * 51}, {"password": "short"}])
+def test_patch_profile_rejects_invalid_fields(client, student, body):
+    response = client.patch("/api/student/profile", json=body)
+    assert response.status_code == 400
+    assert error_code(response) == "validation_error"
+
+
+def test_get_qr_and_png(client, student):
+    metadata = client.get("/api/student/qr")
+    assert metadata.status_code == 200
+    body = metadata.get_json()
+    assert set(body) == {"token_id", "issued_at", "image_url"}
+    assert body["image_url"] == "/api/student/qr.png"
+    png = client.get(body["image_url"])
+    assert png.status_code == 200
+    assert png.mimetype == "image/png"
+    assert png.data.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_regenerate_qr_revokes_old_token(client, app, student):
+    first = client.get("/api/student/qr").get_json()
+    response = client.post("/api/student/qr/regenerate")
+    assert response.status_code == 201
+    second = response.get_json()
+    assert second["token_id"] != first["token_id"]
+    with app.app_context():
+        db = get_db()
+        rows = db.execute("SELECT revoked_at FROM qr_tokens ORDER BY id").fetchall()
+        assert rows[0]["revoked_at"] is not None
+        assert rows[1]["revoked_at"] is None
+
+
+def test_my_collections_filters_dates_and_excludes_voided(client, app, student):
+    with app.app_context():
+        db = get_db()
+        db.execute("INSERT INTO meal_collections (student_id, meal_date, meal_type) VALUES (?, ?, ?)",
+                   (student, "2026-01-01", "lunch"))
+        db.execute("INSERT INTO meal_collections (student_id, meal_date, meal_type, voided_at) VALUES (?, ?, ?, ?)",
+                   (student, "2026-01-02", "dinner", "2026-01-02 12:00:00"))
+        db.commit()
+    response = client.get("/api/student/collections?from=2026-01-01&to=2026-01-03")
+    assert response.status_code == 200
+    assert len(response.get_json()["collections"]) == 1
+    assert response.get_json()["collections"][0]["meal_type"] == "lunch"
+
+
+def test_student_qr_and_collections_require_login(client):
+    assert client.get("/api/student/qr").status_code == 401
+    assert client.get("/api/student/qr.png").status_code == 401
+    assert client.post("/api/student/qr/regenerate").status_code == 401
+    assert client.get("/api/student/collections").status_code == 401
+
+
+def test_my_collections_rejects_invalid_date(client, student):
+    response = client.get("/api/student/collections?from=not-a-date")
+    assert response.status_code == 400
+    assert error_code(response) == "validation_error"
