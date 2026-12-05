@@ -28,6 +28,7 @@ def create_app(config_object: str = "app.config.DevConfig") -> Flask:
     from .blueprints.student.routes import bp as student_bp
     from .blueprints.canteen.routes import bp as canteen_bp
     from .blueprints.forecast.routes import bp as forecast_bp
+    from .blueprints.pages import bp as pages_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(student_bp, url_prefix="/api/student")
