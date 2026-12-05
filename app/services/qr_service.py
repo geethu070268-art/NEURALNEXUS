@@ -25,8 +25,20 @@ def issue_token(student_id: int) -> str:
 
 
 def resolve_token(token: str):
-    """Return the student row for an active token, or None."""
-    raise NotImplementedError
+    """Return token metadata and its student, even if inactive, or None if revoked/unknown.
+
+    The caller uses ``is_active`` to distinguish a deactivated student (403) from an invalid
+    or revoked token (404). Never expose the token in the returned student data.
+    """
+    return get_db().execute(
+        """
+        SELECT q.id AS qr_token_id, s.id, s.usn, s.full_name, s.is_active
+          FROM qr_tokens q
+          JOIN students s ON s.id = q.student_id
+         WHERE q.token = ? AND q.revoked_at IS NULL
+        """,
+        (token,),
+    ).fetchone()
 
 
 def render_png(token: str) -> bytes:
