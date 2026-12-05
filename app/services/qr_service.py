@@ -1,8 +1,11 @@
-"""QR token issue/resolve. Owner: Dev A (issue) with Dev B (resolve). See docs/ARCHITECTURE.md §5.
+"""QR token issue/resolve and PNG rendering.
 
-The QR encodes ONLY an opaque random token (secrets.token_urlsafe(24)), never the student id.
+The QR encodes ONLY an opaque random token, never the student id or personal details.
 """
+import io
 import secrets
+
+import qrcode
 
 from ..db import get_db
 
@@ -10,8 +13,7 @@ from ..db import get_db
 def issue_token(student_id: int) -> str:
     """Revoke any active token for the student and create a new one.
 
-    Does NOT commit: the caller decides the transaction (registration commits the new
-    student and their first token together).
+    Does NOT commit: the caller decides the transaction.
     """
     db = get_db()
     db.execute(
@@ -25,11 +27,7 @@ def issue_token(student_id: int) -> str:
 
 
 def resolve_token(token: str):
-    """Return token metadata and its student, even if inactive, or None if revoked/unknown.
-
-    The caller uses ``is_active`` to distinguish a deactivated student (403) from an invalid
-    or revoked token (404). Never expose the token in the returned student data.
-    """
+    """Return active token metadata and student, or None if revoked/unknown."""
     return get_db().execute(
         """
         SELECT q.id AS qr_token_id, s.id, s.usn, s.full_name, s.is_active
@@ -42,5 +40,8 @@ def resolve_token(token: str):
 
 
 def render_png(token: str) -> bytes:
-    """Render the token as a PNG with the `qrcode` package."""
-    raise NotImplementedError
+    """Render an opaque student token as a PNG QR code."""
+    image = qrcode.make(token)
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    return output.getvalue()
