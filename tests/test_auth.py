@@ -33,12 +33,9 @@ def test_register_accepts_college_usn_format(client):
     "1BM2CS001",       # missing year digit
     "1BM26CSE001",     # branch too long for the agreed format
     "1BM26CS01",       # student number too short
-    "1BM26cs001",      # lowercase is normalised before validation, so this is valid
     "1BM26-CS001",     # punctuation is not allowed
 ])
 def test_register_rejects_usn_outside_college_format(client, bad_usn):
-    if bad_usn == "1BM26cs001":
-        pytest.skip("Registration intentionally normalises USNs to uppercase.")
     response = client.post(REGISTER, json=registration(usn=bad_usn))
     assert response.status_code == 400
     assert error_code(response) == "validation_error"
