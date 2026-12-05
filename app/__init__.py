@@ -11,14 +11,10 @@ def create_app(config_object: str = "app.config.DevConfig") -> Flask:
     """
     app = Flask(__name__, instance_relative_config=True)
 
-    # 1. Agreed defaults from app/config.py ...
     app.config.from_object(config_object)
-    # 2. ... then optional local overrides from instance/config.py (git-ignored, may not exist).
-    #    Tests skip this so a developer's local settings can't leak into the test run.
     if not app.config.get("TESTING"):
         app.config.from_pyfile("config.py", silent=True)
 
-    # instance/ holds the SQLite file; make sure the folder exists.
     os.makedirs(app.instance_path, exist_ok=True)
 
     from . import db
@@ -28,18 +24,12 @@ def create_app(config_object: str = "app.config.DevConfig") -> Flask:
     from .blueprints.student.routes import bp as student_bp
     from .blueprints.canteen.routes import bp as canteen_bp
     from .blueprints.forecast.routes import bp as forecast_bp
-    from .blueprints.pages import bp as pages_bp
+    from .blueprints.pages.routes import bp as pages_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(student_bp, url_prefix="/api/student")
     app.register_blueprint(canteen_bp, url_prefix="/api/canteen")
     app.register_blueprint(forecast_bp, url_prefix="/api/forecast")
-<<<<<<< HEAD
-    app.register_blueprint(pages_bp)
-=======
-
-    from .blueprints.pages.routes import bp as pages_bp
     app.register_blueprint(pages_bp)
 
->>>>>>> origin/feature/student-portal-integration
     return app
