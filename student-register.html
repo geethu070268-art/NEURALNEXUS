@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Registration — NEURALNEXUS</title>
+    <link rel="stylesheet" href="student-portal.css" />
+  </head>
+  <body data-page="register">
+    <main class="portal-shell">
+      <section class="portal-card" aria-labelledby="register-heading">
+        <header class="portal-header">
+          <span class="portal-badge">Student Portal</span>
+          <h1 id="register-heading">Student Registration</h1>
+          <p class="portal-subtitle">
+            Create your student canteen profile. Backend account saving will be connected later.
+          </p>
+        </header>
+
+        <div
+          id="form-status"
+          class="status-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <form id="register-form" class="portal-form" novalidate>
+          <div class="field">
+            <label for="full-name">Full Name</label>
+            <input
+              id="full-name"
+              name="fullName"
+              type="text"
+              autocomplete="name"
+              placeholder="e.g., Asha Verma"
+              required
+            />
+            <p class="field-error" id="error-full-name" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="usn">USN</label>
+            <input
+              id="usn"
+              name="usn"
+              type="text"
+              autocomplete="off"
+              placeholder="Enter your USN"
+              required
+            />
+            <p class="field-error" id="error-usn" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="email">College Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="asha.verma@campus.edu"
+              required
+            />
+            <p class="field-error" id="error-email" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                placeholder="At least 8 characters"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password"
+                data-target="password"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <p class="field-error" id="error-password" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="confirm-password">Confirm Password</label>
+            <div class="password-wrap">
+              <input
+                id="confirm-password"
+                name="confirmPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                placeholder="Re-enter your password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password"
+                data-target="confirm-password"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <p class="field-error" id="error-confirm-password" hidden></p>
+          </div>
+
+          <button type="submit" class="btn-submit">Register</button>
+        </form>
+
+        <footer class="portal-footer">
+          <p>
+            Already have a student account?
+            <a href="student-login.html">Go to Student Login</a>
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <script src="student-portal.js"></script>
+  </body>
+</html>

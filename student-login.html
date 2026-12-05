@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Login — NEURALNEXUS</title>
+    <link rel="stylesheet" href="student-portal.css" />
+  </head>
+  <body data-page="login">
+    <main class="portal-shell">
+      <section class="portal-card" aria-labelledby="login-heading">
+        <header class="portal-header">
+          <span class="portal-badge">Student Portal</span>
+          <h1 id="login-heading">Student Login</h1>
+          <p class="portal-subtitle">
+            Sign in with your student credentials. Backend authentication will be connected later.
+          </p>
+        </header>
+
+        <div
+          id="form-status"
+          class="status-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <form id="login-form" class="portal-form" novalidate>
+          <div class="field">
+            <label for="login-identifier">Student ID or College Email</label>
+            <input
+              id="login-identifier"
+              name="identifier"
+              type="text"
+              autocomplete="username"
+              placeholder="e.g., STU-2026-042 or asha.verma@campus.edu"
+              required
+            />
+            <p class="field-error" id="error-login-identifier" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password"
+                data-target="login-password"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <p class="field-error" id="error-login-password" hidden></p>
+          </div>
+
+          <button type="submit" class="btn-submit">Log In</button>
+        </form>
+
+        <footer class="portal-footer">
+          <p>
+            Need a student account?
+            <a href="student-register.html">Go to Student Registration</a>
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <script src="student-portal.js"></script>
+  </body>
+</html>
