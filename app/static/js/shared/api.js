@@ -38,12 +38,14 @@ async function api(method, path, body) {
   }
 
   // Handle unsuccessful responses consistently.
-  if (!response.ok) {
-    throw {
-      code: data?.code || response.status,
-      message: data?.message || "Something went wrong. Please try again."
-    };
-  }
+ if (!response.ok) {
+  const errorData = data?.error || data;
+
+  throw {
+    code: errorData?.code || response.status,
+    message: errorData?.message || "Something went wrong. Please try again."
+  };
+} 
 
   return data;
 }
