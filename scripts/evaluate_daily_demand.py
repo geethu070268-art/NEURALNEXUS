@@ -33,6 +33,9 @@ def read_rows(path):
     rows.sort(key=lambda row: row["_date"])
     if len({row["date"] for row in rows}) != len(rows):
         raise ValueError("CSV contains duplicate dates.")
+    for previous, current in zip(rows, rows[1:]):
+        if (current["_date"] - previous["_date"]).days != 1:
+            raise ValueError("CSV must contain consecutive daily dates for lag and weekday calculations.")
     return rows
 
 
