@@ -34,5 +34,12 @@ def create_app(config_object: str = "app.config.DevConfig") -> Flask:
     app.register_blueprint(student_bp, url_prefix="/api/student")
     app.register_blueprint(canteen_bp, url_prefix="/api/canteen")
     app.register_blueprint(forecast_bp, url_prefix="/api/forecast")
+<<<<<<< HEAD
     app.register_blueprint(pages_bp)
+=======
+
+    from .blueprints.pages.routes import bp as pages_bp
+    app.register_blueprint(pages_bp)
+
+>>>>>>> origin/feature/student-portal-integration
     return app

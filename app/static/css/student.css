@@ -1,20 +1,26 @@
-/* Functional student portal styles; keep layout simple while integration is prioritized. */
-.student-shell { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; }
-.student-card { width: min(100%, 460px); padding: 32px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 12px 32px rgba(15,23,42,.08); }
-.student-card h1 { margin: 8px 0; color: #172033; }
-.eyebrow { color: #475569; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.muted, .footer-note { color: #64748b; }
-.student-card form { display: grid; gap: 9px; margin-top: 22px; }
-.student-card label { margin-top: 7px; color: #334155; font-weight: 600; }
-.student-card input { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
-.student-card input:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
-.student-card button { margin-top: 12px; padding: 12px 16px; border: 0; border-radius: 7px; background: #1d4ed8; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-.student-card button:disabled { opacity: .6; cursor: wait; }
-.student-card a { color: #1d4ed8; }
-.footer-note { margin-top: 22px; }
-.status { margin: 16px 0; padding: 11px 12px; border-radius: 7px; background: #eff6ff; color: #1e40af; }
-.status-error { background: #fef2f2; color: #991b1b; }
-.status-success { background: #f0fdf4; color: #166534; }
-.dashboard-links { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
-.dashboard-links a { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 7px; text-decoration: none; }
-.student-card .secondary-button { background: #475569; }
+/* Student registration and login pages. */
+.student-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px;background:#f4f6f9;color:#17212b}
+.student-card{width:100%;max-width:470px;padding:30px 26px;background:#fff;border:1px solid #dce3ec;border-radius:16px;box-shadow:0 10px 28px rgba(16,24,40,.08)}
+.student-header{margin-bottom:22px}
+.student-badge{display:inline-block;margin-bottom:10px;padding:4px 11px;border-radius:999px;background:#e6f4f1;color:#0f6b5c;font-size:.78rem;font-weight:700}
+.student-header h1{margin:0 0 7px;font-size:1.7rem;letter-spacing:-.025em}
+.student-header p{margin:0;color:#586779;font-size:.94rem}
+.student-form{display:flex;flex-direction:column;gap:16px}
+.student-field{display:flex;flex-direction:column;gap:6px}
+.student-field label{font-size:.9rem;font-weight:650}
+.student-field input{width:100%;min-width:0;padding:12px;border:1px solid #c8d2de;border-radius:10px;background:#fff;color:#17212b;font:inherit}
+.student-field input:focus{outline:0;border-color:#0f6b5c;box-shadow:0 0 0 3px rgba(15,107,92,.14)}
+.student-field input[aria-invalid=true]{border-color:#b42318;background:#fff7f6}
+.student-password-wrap{position:relative;display:flex;align-items:center}
+.student-password-wrap input{padding-right:76px}
+.student-password-toggle{position:absolute;right:8px;padding:5px 10px;border:1px solid #dce3ec;border-radius:8px;background:#f8fafc;color:#526172;font-weight:600;cursor:pointer}
+.student-field-error{margin:0;color:#b42318;font-size:.83rem}
+.student-status{margin:0 0 18px;padding:12px 14px;border:1px solid #bfd9fa;border-radius:10px;background:#eef6ff;color:#164885;font-size:.9rem}
+.student-status[data-kind=error]{border-color:#fecdca;background:#fef3f2;color:#b42318}
+.student-submit{width:100%;margin-top:4px;padding:12px 16px;border:0;border-radius:10px;background:#0f6b5c;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.student-submit:hover{background:#0b5448}
+.student-submit:disabled{opacity:.65;cursor:wait}
+.student-footer{margin-top:22px;padding-top:17px;border-top:1px solid #e3e8ef;text-align:center;color:#586779;font-size:.92rem}
+.student-footer a{color:#0f6b5c;font-weight:700;text-decoration:none}
+.student-footer a:hover{text-decoration:underline}
+@media(max-width:480px){.student-card{padding:24px 18px}.student-shell{padding:16px 12px}}

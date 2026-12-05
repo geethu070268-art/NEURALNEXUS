@@ -1,33 +1,58 @@
 {% extends "shared/base.html" %}
 {% block title %}Student Registration — NEURALNEXUS{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">{% endblock %}
 {% block content %}
 <main class="student-shell">
-  <section class="student-card" aria-labelledby="page-title">
-    <p class="eyebrow">NEURALNEXUS · Student Portal</p>
-    <h1 id="page-title">Create your account</h1>
-    <p class="muted">Register with your college details to access the student portal.</p>
-    <div id="form-status" class="status" role="status" aria-live="polite" hidden></div>
-    <form id="register-form" novalidate>
-      <label for="full-name">Full name</label>
-      <input id="full-name" name="full_name" autocomplete="name" required maxlength="100">
-      <label for="usn">USN</label>
-      <input id="usn" name="usn" autocomplete="off" required maxlength="20" placeholder="e.g. 1AB21CS042">
-      <label for="email">College email</label>
-      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
-      <label for="department">Department <span class="muted">(optional)</span></label>
-      <input id="department" name="department" maxlength="50">
-      <label for="hostel">Hostel <span class="muted">(optional)</span></label>
-      <input id="hostel" name="hostel" maxlength="50">
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
-      <label for="confirm-password">Confirm password</label>
-      <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required>
-      <button type="submit" id="submit-button">Register</button>
+  <section class="student-card" aria-labelledby="register-heading">
+    <header class="student-header">
+      <span class="student-badge">Student Portal</span>
+      <h1 id="register-heading">Create your account</h1>
+      <p>Register with your college details to access the canteen portal.</p>
+    </header>
+
+    <div id="form-status" class="student-status" role="status" aria-live="polite" hidden></div>
+
+    <form id="register-form" class="student-form" novalidate>
+      <div class="student-field">
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="full_name" type="text" autocomplete="name" maxlength="100" required>
+        <p class="student-field-error" id="error-full-name" hidden></p>
+      </div>
+      <div class="student-field">
+        <label for="usn">University Seat Number (USN)</label>
+        <input id="usn" name="usn" type="text" autocomplete="off" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="e.g. 1AB21CS042" required>
+        <p class="student-field-error" id="error-usn" hidden></p>
+      </div>
+      <div class="student-field">
+        <label for="email">College email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@college.edu" required>
+        <p class="student-field-error" id="error-email" hidden></p>
+      </div>
+      <div class="student-field">
+        <label for="password">Password</label>
+        <div class="student-password-wrap">
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          <button type="button" class="student-password-toggle" data-target="password" aria-label="Show password">Show</button>
+        </div>
+        <p class="student-field-error" id="error-password" hidden></p>
+      </div>
+      <div class="student-field">
+        <label for="confirm-password">Confirm password</label>
+        <div class="student-password-wrap">
+          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          <button type="button" class="student-password-toggle" data-target="confirm-password" aria-label="Show password">Show</button>
+        </div>
+        <p class="student-field-error" id="error-confirm-password" hidden></p>
+      </div>
+      <button class="student-submit" type="submit">Create account</button>
     </form>
-    <p class="footer-note">Already registered? <a href="/login">Log in</a></p>
+
+    <footer class="student-footer">
+      Already registered? <a href="{{ url_for('pages.student_login') }}">Log in</a>
+    </footer>
   </section>
 </main>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/student/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/student/register.js') }}"></script>
 {% endblock %}
