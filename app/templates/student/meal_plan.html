@@ -1,1 +1,11 @@
-<!-- TODO: student/meal_plan page. Extends shared/base.html; data comes from /api via static/js. -->
+{% extends "shared/base.html" %}
+{% block title %}Weekly Meal Plan — NEURALNEXUS{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">{% endblock %}
+{% block content %}<main class="student-shell"><section class="student-card" style="max-width:760px">
+  <span class="student-badge">Student Portal</span><h1>Weekly meal plan</h1>
+  <p>Choose Yes or No for meals you plan to attend for the week beginning <strong id="week-label">{{ week_start }}</strong>.</p>
+  <div id="plan-status" class="student-status" role="status" aria-live="polite">Loading plan…</div>
+  <form id="meal-plan-form"><div id="meal-plan-items"></div><button id="plan-submit" class="student-submit" type="submit">Submit meal plan</button></form>
+  <p><a href="/student">Back to dashboard</a></p>
+</section></main>{% endblock %}
+{% block scripts %}<script>window.STUDENT_WEEK_START={{ week_start|tojson }};</script><script src="{{ url_for('static', filename='js/student/meal_plan.js') }}"></script>{% endblock %}

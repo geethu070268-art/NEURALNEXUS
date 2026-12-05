@@ -85,15 +85,9 @@ def init_db_command():
     click.echo(f"Initialised the database at {path}")
 
 
-@click.command("create-staff")
-@click.argument("username")
-def create_staff_command(username):
-    """Create a canteen staff account (prompts for password)."""
-    raise NotImplementedError  # TODO(Dev B)
-
-
 def init_app(app) -> None:
     """Hook db.py into the app: close connections after each request, add CLI commands."""
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
-    app.cli.add_command(create_staff_command)
+    from .blueprints.canteen.commands import register_cli_commands
+    register_cli_commands(app)

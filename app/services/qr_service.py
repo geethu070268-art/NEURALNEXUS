@@ -43,4 +43,10 @@ def resolve_token(token: str):
 
 def render_png(token: str) -> bytes:
     """Render the token as a PNG with the `qrcode` package."""
-    raise NotImplementedError
+    import io
+    import qrcode
+
+    image = qrcode.make(token)
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    return output.getvalue()

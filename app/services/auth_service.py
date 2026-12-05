@@ -60,6 +60,33 @@ def password_matches(account, password: str) -> bool:
     return check_password_hash(account["password_hash"], password)
 
 
+def update_student_profile(student_id: int, fields: dict) -> dict:
+    """Update validated profile fields, keeping SQL and password hashing in this service."""
+    allowed = {"full_name", "department", "hostel", "password"}
+    if not fields or not fields.keys() <= allowed:
+        raise ValueError("Profile update fields are invalid.")
+
+    assignments, values = [], []
+    for field in ("full_name", "department", "hostel", "password"):
+        if field not in fields:
+            continue
+        value = fields[field]
+        if field == "password":
+            field, value = "password_hash", generate_password_hash(value)
+        assignments.append(f"{field} = ?")
+        values.append(value)
+    values.append(student_id)
+
+    db = get_db()
+    db.execute(f"UPDATE students SET {', '.join(assignments)} WHERE id = ?", values)
+    row = db.execute(
+        "SELECT usn, full_name, email, department, hostel FROM students WHERE id = ?",
+        (student_id,),
+    ).fetchone()
+    db.commit()
+    return dict(row)
+
+
 def load_user(user_id: int, role: str):
     """Fetch the logged-in user for a session. Returns a row with id, full_name, is_active
     (and staff_role for staff), or None if the account no longer exists."""

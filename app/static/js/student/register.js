@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const USN_PATTERN = /^[A-Z0-9]{5,20}$/;
+  const USN_PATTERN = /^[A-Z0-9]{3}[0-9]{2}[A-Z]{2}[0-9]{3}$/;
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function byId(id) { return document.getElementById(id); }
@@ -86,7 +86,7 @@
         valid = false;
       }
       if (!USN_PATTERN.test(usn)) {
-        setError("usn", "error-usn", "Enter a valid USN using 5–20 letters or digits.");
+        setError("usn", "error-usn", "Enter a USN in the format 1BM26CS001.");
         valid = false;
       }
       if (!EMAIL_PATTERN.test(email) || email.length > 254) {
@@ -146,7 +146,7 @@
       let valid = true;
 
       if (!USN_PATTERN.test(usn)) {
-        setError("login-usn", "error-login-usn", "Enter a valid USN using 5–20 letters or digits.");
+        setError("login-usn", "error-login-usn", "Enter a USN in the format 1BM26CS001.");
         valid = false;
       }
       if (!password) {
